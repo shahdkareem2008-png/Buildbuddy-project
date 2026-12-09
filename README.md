@@ -1,212 +1,174 @@
-BuildBuddy – Smart C++ Build Monitoring Robot
+# 🤖 BuildBuddy – Smart C++ Build Monitoring Robot
 
-Group 9
-Student Name	Student ID
-Samir Emad Samir	26030047
-Sohila Hesham Mohamed	26030089
-Seif Eldeen Mohamed Abdelhakeem	26030410
-Shahd Kareem Said	26030264
+> **An interactive hardware-software integration system that monitors C++ compilation in real time and provides visual, audio, and physical feedback via an Arduino-controlled robot.**
 
-1. Project Overview
+**Category:** Embedded Systems & Software-Hardware Integration  
 
-BuildBuddy is a smart hardware-software integration project designed to monitor C++ code compilation on a Windows computer and provide real-time visual, audio, and physical feedback through an Arduino-controlled robot.
+---
 
-The system connects a C++ monitoring application to an Arduino board using Serial Communication. Whenever the monitored C++ source file is modified, the application checks its compilation status and sends a corresponding signal to the Arduino.
+## 📋 Table of Contents
+- [1. Project Overview](#-1-project-overview)
+- [2. Project Objectives](#-2-project-objectives)
+- [3. System Architecture](#-3-system-architecture)
+- [4. Hardware Components & Pinout](#-4-hardware-components--pinout)
+- [5. Software Technologies](#-5-software-technologies)
+- [6. How It Works & Feedback System](#-6-how-it-works--feedback-system)
+- [7. Installation & Setup](#-7-installation--setup)
+- [8. Testing & Problem Solving](#-8-testing--problem-solving)
+- [9. Team Members & Responsibilities](#-9-team-members--responsibilities)
+- [10. Future Improvements](#-10-future-improvements)
 
-The robot then responds by displaying the build status on an OLED screen, moving a servo motor, and activating a buzzer.
+---
 
-2. Project Objectives
+## 📖 1. Project Overview
+**BuildBuddy** bridges the gap between software development tools and physical hardware. It continuously monitors a C++ source file on a Windows machine; whenever the file is saved or modified, the application automatically runs a syntax check using the Visual C++ compiler and transmits the result to an **Arduino** board via **Serial Communication**. The robot instantly reacts by updating an **OLED screen**, rotating a **servo motor**, and playing distinct **buzzer tones**.
 
-* Monitor changes in C++ source code automatically.
-* Detect compilation or syntax-checking errors.
-* Establish communication between a computer and Arduino.
-* Display build results in real time.
-* Provide visual, audio, and physical feedback.
-* Demonstrate practical integration between software and hardware.
+---
 
-3. System Architecture
+## 🎯 2. Project Objectives
+* Automatically monitor changes in C++ source code in real time.
+* Detect compilation and syntax-checking errors immediately upon saving.
+* Establish reliable Serial Communication between a Windows PC and an Arduino board.
+* Deliver clear visual, audio, and physical feedback to the developer.
+* Demonstrate practical integration between desktop software and embedded systems.
 
-BuildBuddy consists of two main components:
+---
 
-A. Computer Side – C++ Application
+## 🏗️ 3. System Architecture
 
-The C++ application is responsible for:
+### A. Computer Side (C++ Monitoring Application)
+* Watches the target C++ source file using its `last-write` timestamp.
+* Executes the Microsoft Visual C++ Compiler (`cl.exe`) in syntax-checking mode.
+* Transmits a single-character status signal over the COM port (`9600 Baud`):
 
-* Monitoring a specified C++ source file.
-* Detecting file modifications using its last-write timestamp.
-* Running the Microsoft Visual C++ Compiler (cl.exe) in syntax-checking mode.
-* Identifying whether the compilation check succeeds or fails.
-* Sending the appropriate signal to Arduino through the serial port.
+| Serial Signal | Build Status | Description |
+| :---: | :--- | :--- |
+| **`O`** | **Build Succeeded** | Syntax check passed without errors. |
+| **`E`** | **Build Failed** | Compilation or syntax error detected. |
 
-Communication Signals:
+### B. Hardware Side (Arduino Robot)
+* Listens for incoming serial signals (`O` or `E`).
+* Drives the **OLED Display**, **Servo Motor**, and **Dual Buzzers** based on the received status.
 
-Signal	Meaning
-O	Build Succeeded
-E	Build Failed
+---
 
-B. Hardware Side – Arduino
+## 🔌 4. Hardware Components & Pinout
 
-The Arduino receives serial signals and controls the robot’s components.
+### Components List
 
-Hardware Responses:
+| Component | Function |
+| :--- | :--- |
+| **Arduino Board** | Main hardware microcontroller |
+| **OLED Display (128×64)** | Displays real-time build status (`I2C Address: 0x3C`) |
+| **Servo Motor** | Provides physical motion feedback |
+| **Success Buzzer** | Emits audio feedback for successful builds |
+| **Error Buzzer** | Emits warning tones for failed builds |
+| **Jumper Wires** | Electrical connections |
 
-* OLED Display: Shows the current build status.
-* Servo Motor: Moves to a predefined angle depending on the result.
-* Buzzer: Produces different sounds for successful and failed checks.
+### Pin Configuration
 
-4. Hardware Components
+| Component | Arduino Pin |
+| :--- | :--- |
+| **Servo Motor** | `D9` |
+| **Success Buzzer** | `D12` |
+| **Error Buzzer** | `D11` |
+| **OLED SDA** | `I2C SDA` (`A4` on Uno) |
+| **OLED SCL** | `I2C SCL` (`A5` on Uno) |
 
-Component	Function
-Arduino Board	Main hardware controller
-OLED Display (128×64)	Displays build status
-Servo Motor	Provides physical feedback
-Success Buzzer	Indicates successful checks
-Error Buzzer	Indicates failed checks
-Connecting Wires	Electrical connections
+---
 
-Pin Configuration
+## 💻 5. Software Technologies
+* **Languages:** C++, Arduino C++
+* **IDEs & Compilers:** Arduino IDE, Microsoft Visual Studio C++ Compiler (`cl.exe`)
+* **APIs & Protocols:** Windows API, Serial Communication (`9600 Baud`)
+* **Arduino Libraries:** `Adafruit_SSD1306`, `Adafruit_GFX`, `Servo`
 
-Component	Arduino Pin
-Servo Motor	D9
-Success Buzzer	D12
-Error Buzzer	D11
-OLED SDA	I2C SDA
-OLED SCL	I2C SCL
+---
 
-OLED I2C address: 0x3C
+## ⚙️ 6. How It Works & Feedback System
 
-Serial communication speed: 9600 Baud
+1. The C++ monitoring app starts and opens the configured serial port.
+2. It continuously polls the target C++ source file for timestamp changes.
+3. Upon saving a change, the app triggers `cl.exe` to validate syntax.
+4. The result (`O` or `E`) is sent via Serial to the Arduino.
+5. The robot responds immediately according to the table below:
 
-5. Software Technologies
+| Build Result | Serial Signal | OLED Display Output | Servo Angle | Buzzer Feedback |
+| :--- | :---: | :--- | :---: | :--- |
+| **Success** | `O` | `OK – Build Succeeded` | `180°` | Two-tone confirmation sound |
+| **Failure** | `E` | `ERROR – Build Failed` | `90°` | Three warning tones |
 
-* C++
-* Arduino C++
-* Arduino IDE
-* Microsoft Visual Studio C++ Compiler
-* Windows API
-* Serial Communication
-* Adafruit SSD1306 Library
-* Adafruit GFX Library
-* Servo Library
+---
 
-6. How the System Works
+## 🚀 7. Installation & Setup
 
-1. The C++ monitoring application starts and opens the configured serial port.
-2. It continuously checks the monitored source file for modifications.
-3. When a change is detected, the application runs the compiler’s syntax check.
-4. The application determines the result:
-    * O for a successful check.
-    * E for a failed check.
-5. The signal is transmitted to Arduino through serial communication.
-6. Arduino updates the OLED display, moves the servo, and activates the corresponding buzzer.
+### Prerequisites
+* Windows OS with **Microsoft Visual Studio C++ Build Tools** installed.
+* **Arduino IDE** with the following libraries installed:
+  * `Adafruit GFX Library`
+  * `Adafruit SSD1306`
+  * `Servo`
 
-7. Arduino Feedback System
+### Step 1 – Arduino Setup
+1. Open the Arduino source file (`.ino`) in **Arduino IDE**.
+2. Connect the Arduino board via USB and select the correct **Board** and **COM Port**.
+3. Click **Upload** to flash the firmware.
 
-Successful Check
+### Step 2 – C++ Application Setup
+1. Open the C++ monitoring project in **Visual Studio**.
+2. Update the **monitored C++ file path**, the **Visual Studio compiler environment path**, and the **Arduino COM port** (e.g., `COM3`) to match your machine.
+3. Build and run the application.
 
-* OLED displays: OK – Build Succeeded
-* Servo moves to 180 degrees.
-* Success buzzer plays a two-tone sound.
+> ⚠️ **Important Note:** Make sure the **Arduino Serial Monitor is closed** before running the C++ monitoring application so the COM port is not blocked.
 
-Failed Check
+### Step 3 – Running BuildBuddy
+1. Keep the Arduino connected to the PC.
+2. Launch the C++ monitoring executable.
+3. Edit and save your monitored C++ file (`Ctrl + S`) and watch BuildBuddy react!
 
-* OLED displays: ERROR – Build Failed
-* Servo moves to 90 degrees.
-* Error buzzer plays three warning tones.
+---
 
-8. Testing and Problem Solving
+## 🛠️ 8. Testing & Problem Solving
+During testing, the system initially sent an error signal (`E`) even when the C++ source code had no errors. The team resolved this through the following engineering improvements:
+* **Environment Initialization:** Properly initialized the Visual Studio compiler environment variables before invoking `cl.exe`.
+* **Output Redirection:** Redirected compiler logs to a temporary file inside the application directory for accurate parsing.
+* **Serial Synchronization:** Tuned serial port timing and buffer handling to prevent missed signals.
+* **Power Management:** Detached the servo motor (`servo.detach()`) after reaching its target angle to reduce current draw and prevent OLED display flickering.
 
-During testing, the team encountered an issue where the system sent an error signal (E) even when the C++ code was correct.
+---
 
-The issue was addressed by improving the background validation process and synchronizing compiler-check results with serial communication status.
+## 👥 9. Team Members & Responsibilities
 
-Additional improvements included:
+### Team Members
 
-* Initializing the Visual Studio compiler environment before running the compiler.
-* Redirecting compiler output to a temporary file in the application directory.
-* Improving serial communication configuration.
-* Detaching the servo after movement to help reduce unnecessary power consumption and prevent OLED display interruptions.
+| Student Name | Student ID |
+| :--- | :--- |
+| Samir Emad Samir | 26030047 |
+| Sohila Hesham Mohamed | 26030089 |
+| Seif Eldeen Mohamed Abdelhakeem | 26030410 |
+| Shahd Kareem Said | 26030264 |
 
-9. Installation and Usage
+### Roles & Key Contributions
 
-Requirements
+| Member | Role & Key Contributions |
+| :--- | :--- |
+| **Samer** | Designed overall system architecture, developed C++ file monitoring, implemented serial communication, and integrated hardware with software. |
+| **Soheila** | Assembled physical robot components, designed the external appearance, and ensured mechanical compatibility. |
+| **Seif** | Assembled the electronic circuit, verified wiring and electrical connections, and prepared the robot enclosure. |
+| **Shahd** | Developed the Arduino firmware, designed the OLED display interface, and calibrated the servo motor and buzzers. |
 
-* Windows operating system.
-* Arduino board connected to the computer.
-* Microsoft Visual Studio C++ Build Tools.
-* Arduino IDE.
-* Required Arduino libraries:
-    * Adafruit GFX Library.
-    * Adafruit SSD1306.
-    * Servo Library.
+---
 
-Step 1 – Arduino Setup
+## 🔮 10. Future Improvements
+* Support for multiple C++ compilers (GCC, Clang) and cross-platform OS support.
+* Wireless communication (Bluetooth / Wi-Fi via ESP32) between the PC and robot.
+* Simultaneous monitoring of multi-file C++ projects.
+* Richer desktop UI and additional hardware indicators (RGB LED strips).
 
-1. Open the Arduino IDE.
-2. Install the required libraries.
-3. Open the Arduino source file.
-4. Connect the Arduino board.
-5. Select the correct board and COM port.
-6. Upload the code.
+---
 
-Step 2 – C++ Application Setup
-
-1. Open the C++ source file in Visual Studio.
-2. Configure the monitored C++ file path.
-3. Configure the correct Arduino COM port.
-4. Make sure the Visual Studio compiler environment path is correct.
-5. Build and run the monitoring application.
-
-Important: The provided C++ code contains machine-specific paths and a configured COM3 port. These values must be updated according to the computer’s configuration before running the application.
-
-Step 3 – Run BuildBuddy
-
-1. Connect the Arduino to the computer.
-2. Close the Arduino Serial Monitor.
-3. Run the C++ monitoring application.
-4. Modify and save the monitored C++ file.
-5. Observe the robot’s response to the compilation check.
-
-10. Team Members and Responsibilities
-
-Samer
-
-* Designed the overall system architecture.
-* Developed C++ file monitoring.
-* Implemented serial communication.
-* Integrated hardware and software components.
-
-Soheila
-
-* Assembled the physical components.
-* Designed the robot’s external appearance.
-* Ensured component compatibility with the robot structure.
-
-Seif
-
-* Assembled the electronic circuit.
-* Verified wiring and electrical connections.
-* Prepared the robot enclosure.
-
-Shahd
-
-* Developed the Arduino program.
-* Designed the OLED display interface.
-* Calibrated the servo motor and buzzer.
-
-11. Future Improvements
-
-* Support for multiple compiler configurations.
-* Wireless communication between the computer and robot.
-* Enhanced monitoring for multiple C++ source files.
-* Improved user interface and system feedback.
-* Additional hardware indicators and notifications.
-
-12. Conclusion
-
-BuildBuddy demonstrates how software development tools can be integrated with embedded systems to create an interactive code-monitoring solution.
-
-By combining C++, Arduino, serial communication, and hardware feedback components, the project provides an innovative way to visualize compilation results and improve the interaction between programmers and their development environments.
+## 🏁 Conclusion
+**BuildBuddy** demonstrates how everyday software development workflows can be transformed into an interactive physical experience by combining C++, Windows APIs, Serial Communication, and Arduino robotics.
 
 ⸻
 Project: BuildBuddy
