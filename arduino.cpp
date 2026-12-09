@@ -46,11 +46,11 @@ void showStatus(const char* title, const char* msg, int angle) {
   display.display();
   delay(50);
 
-  // 2. بعدين حرك السيرفو وافصله عشان ميسحبش كهربا
+
   armServo.attach(servoPin);
   armServo.write(angle);
-  delay(500); // استنى السيرفو يوصل
-  armServo.detach(); // FIX: افصله عشان الشاشة متقطعش
+  delay(500);
+  armServo.detach();
 }
 
 void setup() {
