@@ -72,8 +72,6 @@ FILETIME getLastWrite(const std::string& path) {
 }
 
 bool hasCompileErrors(const std::string& cppPath) {
-    // FIX 1: لازم call قبل vcvars64.bat
-    // FIX 2: temp_errors.txt جنب البرنامج مش في C:\ عشان Access is denied
     std::string cmd = "call \"C:\\Program Files\\Microsoft Visual Studio\\18\\Insiders\\VC\\Auxiliary\\Build\\vcvars64.bat\" >nul 2>&1 && cl /Zs /EHsc \"" + cppPath + "\" > temp_errors.txt 2>&1";
     int code = std::system(cmd.c_str());
     std::cout << "cl exit code = " << code << "\n";
